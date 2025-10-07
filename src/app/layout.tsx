@@ -10,7 +10,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">
       <body>
-        <div className="container">
+        <div className="w-[1200px] p-8 mx-auto max-w-full">
           <header className="mb-6">
             <h1 className="text-2xl font-bold">Visionyze – Stripe Test</h1>
           </header>

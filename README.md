@@ -1,61 +1,41 @@
-# Visionyze – Test Fullstack (Candidat)
+# Visionyze – Test Fullstack
 
-> Ce dépôt est un **squelette**: certaines parties sont **laissées à implémenter** (TODO).  
-> Durée: **48h** (charge cible 6–10h).
-
-## 🎯 Objectif
-Créer une mini app Next.js + Stripe (mode test) avec persistance PostgreSQL (Prisma) et un mini dashboard `/admin`.
-
-## ✅ À livrer (obligatoire)
-1. **Checkout Stripe** (mode test): redirection depuis `/api/checkout`.
-2. **Webhook Stripe**: vérifier la signature, traiter `checkout.session.completed`, persister en DB (table `Payment`).
-3. **Prisma + PostgreSQL**: modèle existant, migrations et accès DB.
-4. **Dashboard `/admin`**: liste des paiements (50 derniers) + total (centimes), colonnes (date, montant, devise, statut, session, email).
-5. **Docker**: `docker compose up` lance l'app + Postgres.
-6. **README**: étapes d'installation, `.env.example` utilisé, explication des choix (3–10 lignes).
-
-## 🧱 Modèle Prisma
-Voir `prisma/schema.prisma` (ne pas casser la compatibilité de base).
-
-## 🛠️ À implémenter (TODO)
-- `src/app/api/checkout/route.ts`
-- `src/app/api/webhook/route.ts`
-- `src/app/admin/page.tsx`
-- `src/lib/stripe.ts`
-
-## 🔒 Contraintes
-- Variables sensibles en `.env` (voir `.env.example`).
-- Écriture en base **depuis le webhook** (source de vérité).
-- Idempotence recommandée (ex: upsert par `stripeSessionId`).
-
-## 🚀 Démarrage
+## ⚙️ Étapes d'installation
 ```bash
-npm i
-cp .env.example .env
-# Renseignez STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET
-npx prisma migrate dev --name init
-npm run dev
-# Stripe CLI (terminal séparé):
-stripe listen --forward-to http://localhost:3000/api/webhook
-```
+# Ces étapes permettent de tester l'application directement.
+# Elles ne sont pas recommandées pour le développement, 
+# car les changements dans le code ne sont pas reflétés.
 
-## 🐳 Docker
-```bash
+# Générer le fichier .env et ajouter les informations Stripe
 cp .env.example .env
 docker compose up --build
-# Stripe CLI hors conteneur:
+# Installer et authentifier Stripe avant de lancer stripe listen, 
+# et mettre le webhook secret dans le .env
 stripe listen --forward-to http://localhost:3000/api/webhook
 ```
 
-## 🔎 Évaluation
-- Fonctionnalité complète (paiement → webhook → DB → admin)
-- Qualité du code & architecture (TS strict, séparation claire)
-- Sécurité (signature webhook, .env, validation)
-- DX (Docker, README clair)
-- Performance/UX raisonnables (pagination simple acceptée)
+- Pourquoi ce mode d'intégration Stripe ?
 
-## 🧠 À expliquer dans le README
-- Pourquoi ce mode d'intégration Stripe ? Limites en production ?
-- Points à améliorer avec plus de temps.
+  Le choix d'utiliser du code backend dans Next.js permet d'exploiter
+  le côté serveur de Next.js sans avoir à créer un backend séparé.
+  De plus, il n'y a aucun risque pour les informations sensibles,
+  car Next.js génère un bundle séparé pour le serveur qui n'est jamais envoyé au client.
+  Normalement, les gens utilisent ce mode d'intégration s'ils veulent un déploiement serverless.
+  Ce mode est intéressant, car il n'y a pas de serveur toujours en attente :
+  la requête est exécutée uniquement lorsqu'elle est nécessaire.
 
-Bonne chance !
+
+- Limites en production ?
+
+  Un déploiement serverless a un temps d'exécution limité, contrairement à un serveur classique
+  toujours en attente. De plus, avec ce mode de déploiement, il n'est pas possible
+  d'utiliser facilement des tâches en arrière-plan.
+
+
+- Points à améliorer:
+
+  Il est possible d'authentifier les utilisateurs pour qu'ils puissent voir la liste des paiements
+  uniquement s'ils ont les permissions requises. On peut également utiliser le repository design pattern
+  pour abstraire le travail avec la base de données. Même si Prisma peut gérer plusieurs bases de données,
+  il est recommandé d'implémenter cette abstraction pour rester dans les bonnes pratiques. et aussi 
+  utiliser le singleton pattern pour prisma et stripe instance pour assurer qu'une seule instance créer.

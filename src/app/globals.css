@@ -25,3 +25,27 @@ body {
   @apply w-full text-sm;
 }
 th, td { @apply px-3 py-2 border-b border-white/10; }
+.pagination_btn {
+  @apply flex items-center bg-white justify-center px-3 h-8 leading-tight border border-gray-300  dark:bg-gray-800 dark:border-gray-700
+}
+.pagination_enabled_btn {
+  @apply hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-white cursor-pointer dark:text-gray-200 text-gray-500
+}
+.pagination_enabled_btn_pointer {
+  @apply pagination_enabled_btn cursor-pointer
+}
+.pagination_dots {
+  @apply pagination_btn pagination_enabled_btn cursor-default
+}
+.pagination_previous_btn {
+  @apply pagination_btn rounded-s-lg
+}
+.pagination_next_btn {
+  @apply pagination_btn rounded-e-lg
+}
+.pagination_enabled_btn {
+  @apply hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-white cursor-pointer dark:text-gray-200 text-gray-500
+}
+.pagination_disabled_btn {
+  @apply dark:text-gray-600 text-gray-400 cursor-default
+}
